@@ -1,0 +1,10 @@
+# data and heavy outputs stay local; reports/, registry/ and hypotheses/ are committed on purpose
+data/
+runs/
+*.csv
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+.env

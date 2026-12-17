@@ -1,0 +1,47 @@
+id = "H001-donchian-all"
+title = "Enter in the direction of a fresh close beyond the prior N-bar high/low channel."
+author = ""
+created = "2026-12-12"
+family = "classic-v1"          # multiple-testing family: every locked id in a family raises the bar for the others
+idea = """
+Breakouts of a 20-bar channel mark the start of directional moves that persist (momentum / under-reaction to
+new information, stop-run follow-through). Unconditional version: the baseline against which H004 (regime-restricted) is judged.
+Falsified if: net expectancy <= 0 in IS or OOS, not better than the shift/flip nulls, or it fails the stability/robustness gates.
+"""
+
+[strategy]
+name = "donchian_breakout"
+[strategy.params]
+lookback = 20
+sl_atr = 2.0
+tp_atr = 4.0
+max_hold = 48
+atr_period = 14
+
+[data]
+symbols = ["EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "EURGBP"]
+timeframe = "H1"
+start = ""                   # optional ISO date (inclusive)
+end = ""                     # optional ISO date (exclusive)
+
+[costs]
+commission_per_lot = 7.0     # USD round turn per 1.0 lot (same as the project's replay --commission-per-lot)
+lot = 0.10
+max_spread_pips = 5.0
+intrabar = "adverse"         # SL-before-TP when both are touched inside one bar
+
+[regime]
+enabled = false              # set true to restrict entries to the allowed states below
+allowed_trend = ["RANGE", "MIXED", "TREND"]
+allowed_vol = ["LOW", "NORMAL", "HIGH"]
+
+[splits]
+is_frac = 0.50
+oos_frac = 0.25
+holdout_frac = 0.25
+folds = 6
+
+[criteria]
+min_trades_oos = 200
+min_trades_is = 200
+min_trades_holdout = 100

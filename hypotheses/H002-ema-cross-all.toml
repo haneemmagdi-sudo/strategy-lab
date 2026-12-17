@@ -1,0 +1,47 @@
+id = "H002-ema-cross-all"
+title = "Enter long when the fast EMA crosses above the slow EMA, short on the opposite cross."
+author = ""
+created = "2026-12-12"
+family = "classic-v1"          # multiple-testing family: every locked id in a family raises the bar for the others
+idea = """
+A 20/50 EMA cross captures the transition into a sustained trend. Unconditional baseline for H005.
+Falsified if: net expectancy <= 0 in IS or OOS, not better than the nulls, or it fails the stability/robustness gates.
+"""
+
+[strategy]
+name = "ema_cross"
+[strategy.params]
+fast = 20
+slow = 50
+sl_atr = 2.0
+tp_atr = 4.0
+max_hold = 72
+atr_period = 14
+
+[data]
+symbols = ["EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "EURGBP"]
+timeframe = "H1"
+start = ""                   # optional ISO date (inclusive)
+end = ""                     # optional ISO date (exclusive)
+
+[costs]
+commission_per_lot = 7.0     # USD round turn per 1.0 lot (same as the project's replay --commission-per-lot)
+lot = 0.10
+max_spread_pips = 5.0
+intrabar = "adverse"         # SL-before-TP when both are touched inside one bar
+
+[regime]
+enabled = false              # set true to restrict entries to the allowed states below
+allowed_trend = ["RANGE", "MIXED", "TREND"]
+allowed_vol = ["LOW", "NORMAL", "HIGH"]
+
+[splits]
+is_frac = 0.50
+oos_frac = 0.25
+holdout_frac = 0.25
+folds = 6
+
+[criteria]
+min_trades_oos = 200
+min_trades_is = 200
+min_trades_holdout = 100
