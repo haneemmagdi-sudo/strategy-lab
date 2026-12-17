@@ -1,0 +1,138 @@
+{
+  "data_digest": "7d2fd07b98a689d808f9dd8e4acfccb81d10cd19947a1e67246e7d9e78d35f29",
+  "data_fingerprint": {
+    "AUDUSD": {
+      "bytes": 1144596,
+      "sha256": "bb194d85077a9b3f34b1e558f6e6016174a2f7708a49013b976abac183470225"
+    },
+    "EURGBP": {
+      "bytes": 1145525,
+      "sha256": "f60e7bd90b4c72fdfa57abf27b657c8c825b36759590fea171b9c00411c05251"
+    },
+    "EURJPY": {
+      "bytes": 1149721,
+      "sha256": "f303725f30f6ebf55f0899e581d08c78df758f21f13beb9bc30aac6bb677ea2b"
+    },
+    "EURUSD": {
+      "bytes": 1181387,
+      "sha256": "eb7cf4bfbb1eb77df45a991feb170338786e8caf8eea374f27ac915827a278e5"
+    },
+    "GBPJPY": {
+      "bytes": 1150833,
+      "sha256": "3b1d42bb7d6e0223ed8cb32f95bf1b52752da196285a9814de0d629528801cfc"
+    },
+    "GBPUSD": {
+      "bytes": 1248123,
+      "sha256": "0666f79acc06cf42b6ea20048fb138e463e7aa303b0b9653b52baacc69c3db1f"
+    },
+    "NZDUSD": {
+      "bytes": 1145649,
+      "sha256": "1109d748d3f75d69e145efd2cd8402372f694ee876e80227c2a6b788fb541d7e"
+    },
+    "USDCAD": {
+      "bytes": 817881,
+      "sha256": "3ec13ac4cf69b28072abcc2cfbf26a5ce93243b6fb30858e082cca65763c1af0"
+    },
+    "USDCHF": {
+      "bytes": 1145086,
+      "sha256": "983f6e1e4e8b37f7599a6a6cb7d641b71a23535a67c4595a8b98997b773515cd"
+    },
+    "USDJPY": {
+      "bytes": 1147671,
+      "sha256": "4e0125d6dc7fbbac14e3acac41f159c1e06ad869b6abd4db23519cd1ea226652"
+    }
+  },
+  "family": "classic-v1",
+  "git_commit": "64233c5863c1e5d24af7a3b6950c26280bb62ce9",
+  "hash": "8043a09ad4865e9bdcbdc091819d16270e85805e7eed2d56ad1974803a957756",
+  "hypothesis_id": "H002-ema-cross-all",
+  "locked_at_utc": "2026-12-17T08:55:56+00:00",
+  "normalized": {
+    "author": "",
+    "costs": {
+      "commission_mult": 1.0,
+      "commission_per_lot": 7.0,
+      "intrabar": "adverse",
+      "lot": 0.1,
+      "max_spread_pips": 5.0,
+      "spread_mult": 1.0
+    },
+    "created": "2026-12-12",
+    "criteria": {
+      "alpha": 0.05,
+      "holdout_alpha": 0.1,
+      "max_dd_pct_p95": 25.0,
+      "min_cluster_t": 2.0,
+      "min_expectancy_r": 0.0,
+      "min_fold_positive_frac": 0.67,
+      "min_perturb_positive_frac": 0.75,
+      "min_trades_fold": 15,
+      "min_trades_holdout": 100,
+      "min_trades_is": 200,
+      "min_trades_oos": 200,
+      "min_valid_folds": 3,
+      "perturb_pct": 0.2,
+      "risk_per_trade_pct": 0.5,
+      "stress_commission_mult": 1.5,
+      "stress_spread_mult": 1.5
+    },
+    "data": {
+      "end": "",
+      "start": "",
+      "symbols": [
+        "EURUSD",
+        "USDJPY",
+        "GBPUSD",
+        "AUDUSD",
+        "USDCAD",
+        "USDCHF",
+        "NZDUSD",
+        "EURJPY",
+        "GBPJPY",
+        "EURGBP"
+      ],
+      "timeframe": "H1"
+    },
+    "family": "classic-v1",
+    "id": "H002-ema-cross-all",
+    "idea": "A 20/50 EMA cross captures the transition into a sustained trend. Unconditional baseline for H005.\nFalsified if: net expectancy <= 0 in IS or OOS, not better than the nulls, or it fails the stability/robustness gates.",
+    "regime": {
+      "allowed_trend": [
+        "RANGE",
+        "MIXED",
+        "TREND"
+      ],
+      "allowed_vol": [
+        "LOW",
+        "NORMAL",
+        "HIGH"
+      ],
+      "enabled": false,
+      "er_range": 0.15,
+      "er_trend": 0.3,
+      "er_window": 30,
+      "vol_high": 0.75,
+      "vol_low": 0.25,
+      "vol_window": 250
+    },
+    "splits": {
+      "folds": 6,
+      "holdout_frac": 0.25,
+      "is_frac": 0.5,
+      "oos_frac": 0.25
+    },
+    "strategy": {
+      "name": "ema_cross",
+      "params": {
+        "atr_period": 14,
+        "fast": 20,
+        "max_hold": 72,
+        "sl_atr": 2.0,
+        "slow": 50,
+        "tp_atr": 4.0
+      }
+    },
+    "title": "Enter long when the fast EMA crosses above the slow EMA, short on the opposite cross."
+  },
+  "tool_version": "1.0.0"
+}
