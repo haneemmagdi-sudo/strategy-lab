@@ -1,0 +1,710 @@
+{
+ "phase": "dev",
+ "verdict": "FAIL_DEV",
+ "hypothesis": {
+  "id": "H002-ema-cross-all",
+  "title": "Enter long when the fast EMA crosses above the slow EMA, short on the opposite cross.",
+  "author": "",
+  "created": "2026-12-12",
+  "family": "classic-v1",
+  "idea": "A 20/50 EMA cross captures the transition into a sustained trend. Unconditional baseline for H005.\nFalsified if: net expectancy <= 0 in IS or OOS, not better than the nulls, or it fails the stability/robustness gates.",
+  "strategy": {
+   "name": "ema_cross",
+   "params": {
+    "fast": 20,
+    "slow": 50,
+    "sl_atr": 2.0,
+    "tp_atr": 4.0,
+    "max_hold": 72,
+    "atr_period": 14
+   }
+  },
+  "data": {
+   "symbols": [
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "AUDUSD",
+    "USDCAD",
+    "USDCHF",
+    "NZDUSD",
+    "EURJPY",
+    "GBPJPY",
+    "EURGBP"
+   ],
+   "timeframe": "H1",
+   "start": "",
+   "end": ""
+  },
+  "costs": {
+   "commission_per_lot": 7.0,
+   "lot": 0.1,
+   "max_spread_pips": 5.0,
+   "spread_mult": 1.0,
+   "commission_mult": 1.0,
+   "intrabar": "adverse"
+  },
+  "regime": {
+   "enabled": false,
+   "er_window": 30,
+   "er_trend": 0.3,
+   "er_range": 0.15,
+   "vol_window": 250,
+   "vol_low": 0.25,
+   "vol_high": 0.75,
+   "allowed_trend": [
+    "RANGE",
+    "MIXED",
+    "TREND"
+   ],
+   "allowed_vol": [
+    "LOW",
+    "NORMAL",
+    "HIGH"
+   ]
+  },
+  "splits": {
+   "is_frac": 0.5,
+   "oos_frac": 0.25,
+   "holdout_frac": 0.25,
+   "folds": 6
+  },
+  "criteria": {
+   "alpha": 0.05,
+   "holdout_alpha": 0.1,
+   "min_trades_is": 200,
+   "min_trades_oos": 200,
+   "min_trades_holdout": 100,
+   "min_expectancy_r": 0.0,
+   "min_cluster_t": 2.0,
+   "min_trades_fold": 15,
+   "min_valid_folds": 3,
+   "min_fold_positive_frac": 0.67,
+   "perturb_pct": 0.2,
+   "min_perturb_positive_frac": 0.75,
+   "stress_spread_mult": 1.5,
+   "stress_commission_mult": 1.5,
+   "risk_per_trade_pct": 0.5,
+   "max_dd_pct_p95": 25.0
+  }
+ },
+ "hash": "8043a09ad4865e9bdcbdc091819d16270e85805e7eed2d56ad1974803a957756",
+ "tool_version": "1.0.0",
+ "seed": 1,
+ "permutations": 1000,
+ "alpha": 0.05,
+ "alpha_adj": 0.008333333333333333,
+ "family_size": 6,
+ "prior_dev_runs": 0,
+ "rerun": false,
+ "segments": {
+  "start": "2023-12-18 07:00:00",
+  "oos_start": "2025-06-17 18:00:00",
+  "holdout_start": "2026-03-18 12:00:00",
+  "end": "2026-12-17 06:00:00"
+ },
+ "data_quality": {
+  "EURUSD": {
+   "bars": 18647,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  },
+  "USDJPY": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  },
+  "GBPUSD": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.1
+  },
+  "AUDUSD": {
+   "bars": 18647,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  },
+  "USDCAD": {
+   "bars": 12197,
+   "first": "2025-01-02 00:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 49.0,
+   "median_spread_pips": 0.1
+  },
+  "USDCHF": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  },
+  "NZDUSD": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  },
+  "EURJPY": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.1
+  },
+  "GBPJPY": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.2
+  },
+  "EURGBP": {
+   "bars": 18646,
+   "first": "2023-12-18 07:00:00",
+   "last": "2026-12-17 06:00:00",
+   "duplicates_dropped": 0,
+   "nan_rows_dropped": 0,
+   "nonpositive_rows_dropped": 0,
+   "inconsistent_ohlc_bars": 0,
+   "max_gap_hours": 73.0,
+   "median_spread_pips": 0.0
+  }
+ },
+ "dropped_data_end_trades": 6,
+ "metrics": {
+  "IS": {
+   "n": 1340,
+   "mean_r": -0.018637155989781787,
+   "total_r": -24.973789026307596,
+   "win_rate": 0.3485074626865672,
+   "pf": 0.9720215735979132,
+   "payoff": 1.8170767318008099,
+   "net_usd": -864.9040195054042,
+   "cluster_t": -0.3974242304268,
+   "median_r": -1.0188719508977986,
+   "max_dd_r": 74.49896122861377
+  },
+  "OOS": {
+   "n": 706,
+   "mean_r": -0.01440133719367589,
+   "total_r": -10.167344058735178,
+   "win_rate": 0.35410764872521244,
+   "pf": 0.9784815257652656,
+   "payoff": 1.7847503029958443,
+   "net_usd": -924.3149885141156,
+   "cluster_t": -0.21055183450534223,
+   "median_r": -1.021524875888439,
+   "max_dd_r": 48.74543341761119
+  },
+  "DEV": {
+   "n": 2046,
+   "mean_r": -0.01717552936707859,
+   "total_r": -35.141133085042796,
+   "win_rate": 0.35043988269794724,
+   "pf": 0.9742575132847591,
+   "payoff": 1.805841332155432,
+   "net_usd": -1789.2190080195203,
+   "cluster_t": -0.4442608165200522,
+   "median_r": -1.019966319092836,
+   "max_dd_r": 74.49896122861377
+  }
+ },
+ "nulls": {
+  "shift": {
+   "IS": {
+    "observed": -0.018637155989781787,
+    "p_value": 0.25074925074925075,
+    "valid": 1000,
+    "null_mean": -0.046170914494017806,
+    "null_p50": -0.04731430778278381,
+    "null_p95": 0.020560887268654866,
+    "percentile": 75.0
+   },
+   "OOS": {
+    "observed": -0.01440133719367589,
+    "p_value": 0.1938061938061938,
+    "valid": 1000,
+    "null_mean": -0.06171378967183851,
+    "null_p50": -0.06374456229812211,
+    "null_p95": 0.022680647496054696,
+    "percentile": 80.7
+   },
+   "DEV": {
+    "observed": -0.01717552936707859,
+    "p_value": 0.14285714285714285,
+    "valid": 1000,
+    "null_mean": -0.0516536173356546,
+    "null_p50": -0.052064554316023234,
+    "null_p95": -0.0012898344312602652,
+    "percentile": 85.8
+   },
+   "median_trades_DEV": 1741.0
+  },
+  "flip": {
+   "IS": {
+    "observed": -0.018637155989781787,
+    "p_value": 0.19480519480519481,
+    "valid": 1000,
+    "null_mean": -0.05070300470601506,
+    "null_p50": -0.050601565982114335,
+    "null_p95": 0.008094252003020575,
+    "percentile": 80.60000000000001
+   },
+   "OOS": {
+    "observed": -0.01440133719367589,
+    "p_value": 0.030969030969030968,
+    "valid": 1000,
+    "null_mean": -0.10549068952638253,
+    "null_p50": -0.10651290760640478,
+    "null_p95": -0.026409005831751136,
+    "percentile": 97.0
+   },
+   "DEV": {
+    "observed": -0.01717552936707859,
+    "p_value": 0.04695304695304695,
+    "valid": 1000,
+    "null_mean": -0.06958665295898597,
+    "null_p50": -0.06985906339984771,
+    "null_p95": -0.018399561123173536,
+    "percentile": 95.39999999999999
+   },
+   "median_trades_DEV": 1770.0
+  }
+ },
+ "folds": {
+  "folds": [
+   {
+    "fold": 1,
+    "n": 315,
+    "mean_r": -0.16039884439533356,
+    "valid": true
+   },
+   {
+    "fold": 2,
+    "n": 306,
+    "mean_r": 0.03992735315782296,
+    "valid": true
+   },
+   {
+    "fold": 3,
+    "n": 309,
+    "mean_r": 0.04227104912079449,
+    "valid": true
+   },
+   {
+    "fold": 4,
+    "n": 410,
+    "mean_r": 0.0006642017404953986,
+    "valid": true
+   },
+   {
+    "fold": 5,
+    "n": 386,
+    "mean_r": -0.061098507081021006,
+    "valid": true
+   },
+   {
+    "fold": 6,
+    "n": 320,
+    "mean_r": 0.041927123982934175,
+    "valid": true
+   }
+  ],
+  "valid_folds": 6,
+  "frac_positive": 0.6666666666666666
+ },
+ "perturbation": {
+  "variants": [
+   {
+    "param": "fast",
+    "factor": 0.8,
+    "value": 16,
+    "n": 2164,
+    "mean_r": -0.037674639279264156,
+    "ok": false
+   },
+   {
+    "param": "fast",
+    "factor": 1.2,
+    "value": 24,
+    "n": 1945,
+    "mean_r": -0.06414348106861083,
+    "ok": false
+   },
+   {
+    "param": "slow",
+    "factor": 0.8,
+    "value": 40,
+    "n": 2208,
+    "mean_r": -0.03416835227946369,
+    "ok": false
+   },
+   {
+    "param": "slow",
+    "factor": 1.2,
+    "value": 60,
+    "n": 1887,
+    "mean_r": -0.0418553701760391,
+    "ok": false
+   },
+   {
+    "param": "sl_atr",
+    "factor": 0.8,
+    "value": 1.6,
+    "n": 2205,
+    "mean_r": -0.05989471075703258,
+    "ok": false
+   },
+   {
+    "param": "sl_atr",
+    "factor": 1.2,
+    "value": 2.4,
+    "n": 1858,
+    "mean_r": -0.0019549710529575158,
+    "ok": false
+   },
+   {
+    "param": "tp_atr",
+    "factor": 0.8,
+    "value": 3.2,
+    "n": 2091,
+    "mean_r": -0.040777341622251516,
+    "ok": false
+   },
+   {
+    "param": "tp_atr",
+    "factor": 1.2,
+    "value": 4.8,
+    "n": 1992,
+    "mean_r": 0.00476374286997447,
+    "ok": true
+   },
+   {
+    "param": "max_hold",
+    "factor": 0.8,
+    "value": 58,
+    "n": 2079,
+    "mean_r": -0.028679296041576433,
+    "ok": false
+   },
+   {
+    "param": "max_hold",
+    "factor": 1.2,
+    "value": 86,
+    "n": 2026,
+    "mean_r": -0.016725504825922905,
+    "ok": false
+   }
+  ],
+  "frac_positive": 0.1
+ },
+ "stress": {
+  "spread_mult": 1.5,
+  "commission_mult": 1.5,
+  "n": 2042,
+  "mean_r": -0.0369669433998148,
+  "net_usd": -2858.9784920480724
+ },
+ "monte_carlo": {
+  "n": 2046,
+  "paths": 5000,
+  "risk_per_trade_pct": 0.5,
+  "block": {
+   "dd_p50": 41.14607804312966,
+   "dd_p95": 63.840917322591906,
+   "dd_p99": 70.57990149045824,
+   "p_dd_over_limit": 0.92,
+   "final_p05": 0.42870077726854244,
+   "final_p50": 0.7947182945067777,
+   "p_loss": 0.734
+  },
+  "actual_max_dd_pct": 31.30923492987231,
+  "actual_final_equity": 0.7981231542773766,
+  "iid": {
+   "dd_p50": 37.78553673379039,
+   "dd_p95": 58.28384927463141,
+   "dd_p99": 64.98751394779681,
+   "p_dd_over_limit": 0.8668,
+   "final_p05": 0.4705885837255649,
+   "final_p50": 0.7893963006963914,
+   "p_loss": 0.7662
+  },
+  "dd_p95_worst": 63.840917322591906,
+  "dd_limit_pct": 25.0
+ },
+ "causality": {
+  "strategy": "ema_cross",
+  "cuts_checked": 8,
+  "ok": true,
+  "mismatches": []
+ },
+ "criteria": [
+  {
+   "id": "S1",
+   "kind": "sample",
+   "name": "trades in IS",
+   "value": 1340,
+   "op": ">=",
+   "threshold": 200,
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "S2",
+   "kind": "sample",
+   "name": "trades in OOS",
+   "value": 706,
+   "op": ">=",
+   "threshold": 200,
+   "passed": true,
+   "note": ""
+  },
+  {
+   "id": "E1",
+   "kind": "edge",
+   "name": "net expectancy R/trade (IS)",
+   "value": -0.018637155989781787,
+   "op": ">",
+   "threshold": 0.0,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "E2",
+   "kind": "edge",
+   "name": "net expectancy R/trade (OOS)",
+   "value": -0.01440133719367589,
+   "op": ">",
+   "threshold": 0.0,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "E3",
+   "kind": "edge",
+   "name": "cluster-robust t of net R (DEV, weekly clusters)",
+   "value": -0.4442608165200522,
+   "op": ">=",
+   "threshold": 2.0,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "N0",
+   "kind": "null",
+   "name": "permutations resolve alpha_adj (1/(B+1) <= alpha_adj)",
+   "value": 0.000999,
+   "op": "<=",
+   "threshold": 0.008333,
+   "passed": true,
+   "note": "alpha=0.05, family 'classic-v1' size=6"
+  },
+  {
+   "id": "N1",
+   "kind": "null",
+   "name": "shift-null p-value (DEV mean R)",
+   "value": 0.14285714285714285,
+   "op": "<=",
+   "threshold": 0.008333,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "N2",
+   "kind": "null",
+   "name": "flip-null p-value (DEV mean R)",
+   "value": 0.04695304695304695,
+   "op": "<=",
+   "threshold": 0.008333,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "P1",
+   "kind": "robust",
+   "name": "folds with positive net R (>= 3 valid folds)",
+   "value": 0.6666666666666666,
+   "op": ">=",
+   "threshold": 0.67,
+   "passed": false,
+   "note": "valid folds=6/6"
+  },
+  {
+   "id": "P2",
+   "kind": "robust",
+   "name": "parameter perturbations (+/-20%) with positive net R",
+   "value": 0.1,
+   "op": ">=",
+   "threshold": 0.75,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "P3",
+   "kind": "robust",
+   "name": "net R under cost stress (spread x1.5, commission x1.5)",
+   "value": -0.0369669433998148,
+   "op": ">",
+   "threshold": 0.0,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "M1",
+   "kind": "risk",
+   "name": "Monte Carlo p95 max drawdown % at 0.5% risk/trade",
+   "value": 63.840917322591906,
+   "op": "<=",
+   "threshold": 25.0,
+   "passed": false,
+   "note": ""
+  },
+  {
+   "id": "C1",
+   "kind": "integrity",
+   "name": "causality (no look-ahead in signals)",
+   "value": true,
+   "op": "==",
+   "threshold": true,
+   "passed": true,
+   "note": ""
+  }
+ ],
+ "breakdown_informational": {
+  "by_symbol": {
+   "EURUSD": {
+    "n": 215,
+    "mean_r": 0.09529052016106132,
+    "net_usd": 327.1150905467831
+   },
+   "USDJPY": {
+    "n": 209,
+    "mean_r": 0.060052485060551844,
+    "net_usd": 121.89710960630691
+   },
+   "GBPUSD": {
+    "n": 226,
+    "mean_r": -0.08608217210274588,
+    "net_usd": -733.6797224512627
+   },
+   "AUDUSD": {
+    "n": 226,
+    "mean_r": 0.011558258363214854,
+    "net_usd": 285.0548136953504
+   },
+   "USDCAD": {
+    "n": 96,
+    "mean_r": 0.19784800211850886,
+    "net_usd": 357.8108372574744
+   },
+   "USDCHF": {
+    "n": 227,
+    "mean_r": -0.07890092226542003,
+    "net_usd": -409.92526859212535
+   },
+   "NZDUSD": {
+    "n": 200,
+    "mean_r": -0.03165597404333893,
+    "net_usd": -182.69704185786438
+   },
+   "EURJPY": {
+    "n": 198,
+    "mean_r": 0.034270041694214035,
+    "net_usd": 142.74514850895798
+   },
+   "GBPJPY": {
+    "n": 224,
+    "mean_r": -0.0633704088759824,
+    "net_usd": -1013.7633132249323
+   },
+   "EURGBP": {
+    "n": 225,
+    "mean_r": -0.1719082688883793,
+    "net_usd": -683.7766615082083
+   }
+  },
+  "by_direction": {
+   "LONG": {
+    "n": 1009,
+    "mean_r": 0.0011287725655378948
+   },
+   "SHORT": {
+    "n": 1037,
+    "mean_r": -0.03498559749630716
+   }
+  },
+  "by_exit": {
+   "SL": {
+    "n": 1308,
+    "mean_r": -1.0381011728141702
+   },
+   "TP": {
+    "n": 646,
+    "mean_r": 1.9704357246491642
+   },
+   "TIME": {
+    "n": 92,
+    "mean_r": 0.5412361177449126
+   }
+  },
+  "by_trend_state": {
+   "RANGE": {
+    "n": 1070,
+    "mean_r": 0.005142008165604631
+   },
+   "MIXED": {
+    "n": 737,
+    "mean_r": -0.042357807789566874
+   },
+   "TREND": {
+    "n": 239,
+    "mean_r": -0.039436725863301124
+   }
+  }
+ }
+}
