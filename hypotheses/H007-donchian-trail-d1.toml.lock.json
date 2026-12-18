@@ -1,0 +1,138 @@
+{
+  "data_digest": "279a93573a875e0195cea5f2157c56336a0cb63be308f35f9fe09777c0cfcfae",
+  "data_fingerprint": {
+    "AUDUSD": {
+      "bytes": 209311,
+      "sha256": "44410cbd353df5824f9b73087e92c99a2f7564e61eb4f0998148cbd516cb6583"
+    },
+    "EURGBP": {
+      "bytes": 209283,
+      "sha256": "bc68d56c689470f86b204c6a36f679f16ec52d8994e071b48867cdf818a9d8fb"
+    },
+    "EURJPY": {
+      "bytes": 210358,
+      "sha256": "2288f1e0f7db569ade66baa38ee592aa935704b45fba934aa066de67fd693457"
+    },
+    "EURUSD": {
+      "bytes": 219810,
+      "sha256": "a1c4f81788c0f236a20132bd17773b0470276ef03b4cdbf493a707b4e61c869e"
+    },
+    "GBPJPY": {
+      "bytes": 211092,
+      "sha256": "70ca06fb837f9ef2bcacab889bd4b34924b30d3f4d17b787f329c69c0696b8b0"
+    },
+    "GBPUSD": {
+      "bytes": 234727,
+      "sha256": "22eeae048137f2fa6cb8154a1845320bcd51b8d3bb5ff8d4b331dd4ca6e7e854"
+    },
+    "NZDUSD": {
+      "bytes": 208934,
+      "sha256": "d6bcbdd881396442795fe01768994e60003b03607f96d058f2bc697be067803d"
+    },
+    "USDCHF": {
+      "bytes": 208923,
+      "sha256": "b499ed9ab18b29a16c7851acc3f7736bf9b171f30133724c4684a2c585770c74"
+    },
+    "USDJPY": {
+      "bytes": 207809,
+      "sha256": "4b25863855dcec62f19ebc8edd44fa84ea93fe13f3d89c736ad477996042a278"
+    },
+    "XAUUSD": {
+      "bytes": 210606,
+      "sha256": "79e6b51abae7ca143ac6abc71fff0259d0c3bf71326f4fedc5103ce2db134702"
+    }
+  },
+  "family": "r2-d1",
+  "git_commit": "42365a4c987e6fde44e99ba87f1405be1c403aa0",
+  "hash": "6a13f5e66fe919545d361cb027b48ec106f35881ae7b68faaf7f5680680653c4",
+  "hypothesis_id": "H007-donchian-trail-d1",
+  "locked_at_utc": "2026-12-18T16:51:23+00:00",
+  "normalized": {
+    "author": "R2 draft (unlocked until the owner approves; feasibility first)",
+    "costs": {
+      "commission_mult": 1.0,
+      "commission_per_lot": 7.0,
+      "intrabar": "adverse",
+      "lot": 0.1,
+      "max_spread_pips": 15.0,
+      "spread_mult": 1.0
+    },
+    "created": "2026-12-18",
+    "criteria": {
+      "alpha": 0.05,
+      "holdout_alpha": 0.1,
+      "max_dd_pct_p95": 25.0,
+      "min_cluster_t": 2.0,
+      "min_expectancy_r": 0.0,
+      "min_fold_positive_frac": 0.67,
+      "min_perturb_positive_frac": 0.75,
+      "min_trades_fold": 10,
+      "min_trades_holdout": 60,
+      "min_trades_is": 150,
+      "min_trades_oos": 100,
+      "min_valid_folds": 3,
+      "perturb_pct": 0.2,
+      "risk_per_trade_pct": 0.5,
+      "stress_commission_mult": 1.5,
+      "stress_spread_mult": 1.5
+    },
+    "data": {
+      "end": "",
+      "start": "",
+      "symbols": [
+        "EURUSD",
+        "USDJPY",
+        "GBPUSD",
+        "AUDUSD",
+        "USDCHF",
+        "NZDUSD",
+        "EURJPY",
+        "GBPJPY",
+        "EURGBP",
+        "XAUUSD"
+      ],
+      "timeframe": "D1"
+    },
+    "family": "r2-d1",
+    "id": "H007-donchian-trail-d1",
+    "idea": "Large directional moves in liquid FX and gold persist for weeks (carry/flow trends, policy divergence, slow information diffusion).\nA 55-day breakout with a wide ATR trailing stop has few trades but lets rare large winners pay for many small losers; costs are\nnegligible relative to a 3-ATR D1 stop (spread+commission about 0.01 R). This is the classic Turtle-type system, chosen BEFORE any D1 data is read.\nFalsified if: net expectancy <= 0 in IS or OOS, cluster t < 2, not better than the shift/flip nulls, or fewer than 2/3 of equal-time folds positive.\nA positive gross but non-significant net result is reported as INCONCLUSIVE (low power), not as a pass.",
+    "regime": {
+      "allowed_trend": [
+        "RANGE",
+        "MIXED",
+        "TREND"
+      ],
+      "allowed_vol": [
+        "LOW",
+        "NORMAL",
+        "HIGH"
+      ],
+      "enabled": false,
+      "er_range": 0.15,
+      "er_trend": 0.3,
+      "er_window": 30,
+      "vol_high": 0.75,
+      "vol_low": 0.25,
+      "vol_window": 250
+    },
+    "splits": {
+      "folds": 6,
+      "holdout_frac": 0.25,
+      "is_frac": 0.5,
+      "oos_frac": 0.25
+    },
+    "strategy": {
+      "name": "donchian_trail",
+      "params": {
+        "atr_period": 14,
+        "lookback": 55,
+        "max_hold": 250,
+        "sl_atr": 3.0,
+        "tp_atr": 0.0,
+        "trail_atr": 3.0
+      }
+    },
+    "title": "Slow trend following: 55-day Donchian breakout with a 3 ATR trailing stop (D1)"
+  },
+  "tool_version": "1.1.0"
+}
