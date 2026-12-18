@@ -1,0 +1,225 @@
+{
+ "phase": "feasibility",
+ "tool_version": "1.1.0",
+ "hypothesis": {
+  "id": "H009-ema-cross-trail-d1",
+  "title": "Moving-average trend following: EMA 20/100 cross with a 3 ATR trailing stop (D1)",
+  "author": "R2 draft (unlocked until the owner approves; feasibility first)",
+  "created": "2026-12-18",
+  "family": "r2-d1",
+  "idea": "Same economic idea as H007 with a smoothed, lower-turnover entry. EMA 20/100 (faster than the textbook 50/200 so that enough trades exist;\nthis choice was made from trade-count arithmetic only, before any D1 result). LOCK ONLY IF `lab feasibility` reports FEASIBLE: with\nfewer than 150 IS trades this hypothesis cannot reach the gates and must be dropped, not loosened.\nFalsified if: net expectancy <= 0 in IS or OOS, cluster t < 2, not better than the nulls, or unstable across folds.",
+  "strategy": {
+   "name": "ema_cross_trail",
+   "params": {
+    "fast": 20,
+    "slow": 100,
+    "sl_atr": 3.0,
+    "trail_atr": 3.0,
+    "tp_atr": 0.0,
+    "max_hold": 250,
+    "atr_period": 14
+   }
+  },
+  "data": {
+   "symbols": [
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "AUDUSD",
+    "USDCHF",
+    "NZDUSD",
+    "EURJPY",
+    "GBPJPY",
+    "EURGBP",
+    "XAUUSD"
+   ],
+   "timeframe": "D1",
+   "start": "",
+   "end": ""
+  },
+  "costs": {
+   "commission_per_lot": 7.0,
+   "lot": 0.1,
+   "max_spread_pips": 15.0,
+   "spread_mult": 1.0,
+   "commission_mult": 1.0,
+   "intrabar": "adverse"
+  },
+  "regime": {
+   "enabled": false,
+   "er_window": 30,
+   "er_trend": 0.3,
+   "er_range": 0.15,
+   "vol_window": 250,
+   "vol_low": 0.25,
+   "vol_high": 0.75,
+   "allowed_trend": [
+    "RANGE",
+    "MIXED",
+    "TREND"
+   ],
+   "allowed_vol": [
+    "LOW",
+    "NORMAL",
+    "HIGH"
+   ]
+  },
+  "splits": {
+   "is_frac": 0.5,
+   "oos_frac": 0.25,
+   "holdout_frac": 0.25,
+   "folds": 6
+  },
+  "criteria": {
+   "alpha": 0.05,
+   "holdout_alpha": 0.1,
+   "min_trades_is": 150,
+   "min_trades_oos": 100,
+   "min_trades_holdout": 60,
+   "min_expectancy_r": 0.0,
+   "min_cluster_t": 2.0,
+   "min_trades_fold": 10,
+   "min_valid_folds": 3,
+   "min_fold_positive_frac": 0.67,
+   "perturb_pct": 0.2,
+   "min_perturb_positive_frac": 0.75,
+   "stress_spread_mult": 1.5,
+   "stress_commission_mult": 1.5,
+   "risk_per_trade_pct": 0.5,
+   "max_dd_pct_p95": 25.0
+  }
+ },
+ "hash": "c8054ab136929f630727a8e83bd9f48a925599d15c209430d8c44d93ccd841be",
+ "verdict": "FEASIBLE",
+ "segments": {
+  "start": "2011-12-20 00:00:00",
+  "oos_start": "2019-06-19 00:00:00",
+  "holdout_start": "2023-03-19 00:00:00",
+  "end": "2026-12-17 00:00:00"
+ },
+ "family_size_after_lock": 3,
+ "alpha_adj": 0.016666666666666666,
+ "trades": {
+  "IS": 191,
+  "OOS": 114,
+  "DEV": 305
+ },
+ "per_symbol": {
+  "EURUSD": {
+   "bars_dev": 2918,
+   "trades_IS": 16,
+   "trades_OOS": 11,
+   "first": "2011-12-20 00:00:00"
+  },
+  "USDJPY": {
+   "bars_dev": 2918,
+   "trades_IS": 21,
+   "trades_OOS": 6,
+   "first": "2011-12-20 00:00:00"
+  },
+  "GBPUSD": {
+   "bars_dev": 2918,
+   "trades_IS": 16,
+   "trades_OOS": 9,
+   "first": "2011-12-20 00:00:00"
+  },
+  "AUDUSD": {
+   "bars_dev": 2918,
+   "trades_IS": 18,
+   "trades_OOS": 9,
+   "first": "2011-12-20 00:00:00"
+  },
+  "USDCHF": {
+   "bars_dev": 2918,
+   "trades_IS": 26,
+   "trades_OOS": 13,
+   "first": "2011-12-20 00:00:00"
+  },
+  "NZDUSD": {
+   "bars_dev": 2918,
+   "trades_IS": 16,
+   "trades_OOS": 13,
+   "first": "2011-12-20 00:00:00"
+  },
+  "EURJPY": {
+   "bars_dev": 2918,
+   "trades_IS": 13,
+   "trades_OOS": 16,
+   "first": "2011-12-20 00:00:00"
+  },
+  "GBPJPY": {
+   "bars_dev": 2918,
+   "trades_IS": 20,
+   "trades_OOS": 17,
+   "first": "2011-12-20 00:00:00"
+  },
+  "EURGBP": {
+   "bars_dev": 2918,
+   "trades_IS": 22,
+   "trades_OOS": 10,
+   "first": "2011-12-20 00:00:00"
+  },
+  "XAUUSD": {
+   "bars_dev": 2939,
+   "trades_IS": 23,
+   "trades_OOS": 10,
+   "first": "2011-12-20 00:00:00"
+  }
+ },
+ "raw_signals_by_trend_state": {
+  "UNKNOWN": 0,
+  "RANGE": 148,
+  "MIXED": 138,
+  "TREND": 61
+ },
+ "folds": 6,
+ "min_detectable_mean_r_heuristic": 0.19239304032945972,
+ "heuristic_note": "2.8 x sigma_R(1.2) / sqrt(n_DEV): a rough guide only; trades are clustered in time so the true detectable edge is larger.",
+ "checks": [
+  {
+   "id": "S1",
+   "name": "trades in IS",
+   "value": 191,
+   "need": 150,
+   "ok": true
+  },
+  {
+   "id": "S2",
+   "name": "trades in OOS",
+   "value": 114,
+   "need": 100,
+   "ok": true
+  },
+  {
+   "id": "P1",
+   "name": "expected trades per fold (valid fold needs min_trades_fold; >= min_valid_folds folds)",
+   "value": 50.8,
+   "need": 10,
+   "ok": true
+  },
+  {
+   "id": "N0",
+   "name": "permutations=1000 resolve alpha_adj=0.0167 (family size 3)",
+   "value": 0.000999,
+   "need": 0.016667,
+   "ok": true,
+   "hint": ""
+  },
+  {
+   "id": "N-shift",
+   "name": "history long enough for the shift null (needs > 1000 bars per symbol)",
+   "value": 2918,
+   "need": 1000,
+   "ok": true,
+   "hint": ""
+  },
+  {
+   "id": "H1",
+   "name": "expected trades in HOLDOUT (scaled from DEV)",
+   "value": 102,
+   "need": 60,
+   "ok": true
+  }
+ ],
+ "leak_note": "counts only: no returns, win rates or exit mix are computed or stored"
+}
