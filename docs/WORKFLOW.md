@@ -1,7 +1,7 @@
 # Workflow: from idea to production
 
 ```
-Idea -> hypothesis TOML -> (owner approves) lock -> Gate A-dev -> Gate A-holdout -> B Shadow -> C Demo -> D Small live
+Idea -> hypothesis TOML -> feasibility (counts only) -> (owner approves) lock -> Gate A-dev -> Gate A-holdout -> B Shadow -> C Demo -> D Small live
           ^ no edits after this point                one shot
 ```
 | Stage | Where | Pass requirement | If it fails |
@@ -13,6 +13,7 @@ Idea -> hypothesis TOML -> (owner approves) lock -> Gate A-dev -> Gate A-holdout
 | D Small live | smallest size | pre-agreed drawdown stop | stop |
 
 Rules
+0. Run `lab feasibility` on every draft first. A hypothesis that cannot reach the sample criteria is dropped or redesigned before locking, never loosened afterwards.
 1. The production repository receives **no strategy code** before `PASS_HOLDOUT` and the owner's explicit approval. Integration is an adapter that calls
    the lab's pure `signals(df, params)` function and runs in **shadow** first.
 2. New data = new hypothesis version (the lock stores a data fingerprint). Extending history is encouraged: more data is the main source of power.

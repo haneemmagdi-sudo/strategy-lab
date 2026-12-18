@@ -1,1 +1,1 @@
-from . import donchian, ema_cross, bollinger_rsi  # noqa: F401
+from . import donchian, ema_cross, bollinger_rsi, trend_trail, external_signals  # noqa: F401

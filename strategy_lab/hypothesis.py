@@ -140,6 +140,7 @@ def _git_commit(cwd: str) -> Optional[str]:
 
 def create_lock(hyp_path: str, data_dir: str) -> Dict[str, object]:
     h = load_hypothesis(hyp_path)
+    get_strategy(h.strategy).validate_params(get_strategy(h.strategy).resolve(h.params))
     lp = lock_path(hyp_path)
     if os.path.exists(lp):
         raise FileExistsError(f"{lp} already exists: a locked hypothesis is immutable. Create a new id/version instead.")
@@ -187,7 +188,7 @@ name = "{strategy}"
 
 [data]
 symbols = [{symbols}]
-timeframe = "H1"
+timeframe = "{timeframe}"
 start = ""                   # optional ISO date (inclusive)
 end = ""                     # optional ISO date (exclusive)
 
@@ -215,8 +216,8 @@ min_trades_holdout = 100
 '''
 
 
-def scaffold(hyp_id: str, strategy: str, symbols: List[str], family: str, created: str) -> str:
+def scaffold(hyp_id: str, strategy: str, symbols: List[str], family: str, created: str, timeframe: str = "H1") -> str:
     s = get_strategy(strategy)
     params = "\n".join(f"{k} = {json.dumps(v)}" for k, v in s.default_params.items())
     return TEMPLATE.format(id=hyp_id, title=s.description, created=created, family=family, strategy=strategy,
-                           params=params, symbols=", ".join(f'"{x}"' for x in symbols))
+                           params=params, symbols=", ".join(f'"{x}"' for x in symbols), timeframe=timeframe)

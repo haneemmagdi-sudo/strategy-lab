@@ -10,6 +10,9 @@ from .strategy import Strategy
 
 def check_causality(strategy: Strategy, df, params: Dict[str, object], cuts: int = 8, seed: int = 7) -> Dict[str, object]:
     p = strategy.resolve(params)
+    custom = strategy.custom_causality(df, p)
+    if custom is not None:
+        return custom
     bars_f, dirs_f = strategy.signals(df, p)
     full = {(int(b), int(d)) for b, d in zip(bars_f, dirs_f)}
     n = len(df)

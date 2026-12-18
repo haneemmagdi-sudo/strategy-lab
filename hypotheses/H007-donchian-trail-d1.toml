@@ -1,0 +1,51 @@
+id = "H007-donchian-trail-d1"
+title = "Slow trend following: 55-day Donchian breakout with a 3 ATR trailing stop (D1)"
+author = "R2 draft (unlocked until the owner approves; feasibility first)"
+created = "2026-12-18"
+family = "r2-d1"
+idea = """
+Large directional moves in liquid FX and gold persist for weeks (carry/flow trends, policy divergence, slow information diffusion).
+A 55-day breakout with a wide ATR trailing stop has few trades but lets rare large winners pay for many small losers; costs are
+negligible relative to a 3-ATR D1 stop (spread+commission about 0.01 R). This is the classic Turtle-type system, chosen BEFORE any D1 data is read.
+Falsified if: net expectancy <= 0 in IS or OOS, cluster t < 2, not better than the shift/flip nulls, or fewer than 2/3 of equal-time folds positive.
+A positive gross but non-significant net result is reported as INCONCLUSIVE (low power), not as a pass.
+"""
+
+[strategy]
+name = "donchian_trail"
+[strategy.params]
+lookback = 55
+sl_atr = 3.0
+trail_atr = 3.0
+tp_atr = 0.0
+max_hold = 250
+atr_period = 14
+
+[data]
+symbols = ["EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "EURGBP", "XAUUSD"]
+timeframe = "D1"
+start = ""
+end = ""
+
+[costs]
+commission_per_lot = 7.0     # same as R1 (the broker's recorded D1 spreads are floored at export, see docs/ROUNDS.md)
+lot = 0.10
+max_spread_pips = 15.0       # D1 stops are 100+ pips: the spread filter must not silently drop early-history trades
+intrabar = "adverse"
+
+[regime]
+enabled = false
+allowed_trend = ["RANGE", "MIXED", "TREND"]
+allowed_vol = ["LOW", "NORMAL", "HIGH"]
+
+[splits]
+is_frac = 0.50
+oos_frac = 0.25
+holdout_frac = 0.25
+folds = 6
+
+[criteria]
+min_trades_is = 150          # D1 produces far fewer trades than H1: lowered BEFORE any D1 result exists (see docs/ROUNDS.md)
+min_trades_oos = 100
+min_trades_holdout = 60
+min_trades_fold = 10

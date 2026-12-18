@@ -10,16 +10,22 @@ import pandas as pd
 from .instruments import pip_size
 
 START_PRICE = {"EURUSD": 1.10, "GBPUSD": 1.27, "USDJPY": 150.0, "AUDUSD": 0.65, "USDCAD": 1.36,
-               "USDCHF": 0.88, "NZDUSD": 0.60, "EURJPY": 163.0, "GBPJPY": 190.0, "EURGBP": 0.86}
+               "USDCHF": 0.88, "NZDUSD": 0.60, "EURJPY": 163.0, "GBPJPY": 190.0, "EURGBP": 0.86, "XAUUSD": 1900.0}
 
 
 def make_symbol(symbol: str, kind: str, n_bars: int, seed: int, start: str = "2022-01-03",
-                sigma_pips: float = 4.0, drift_frac: float = 0.35, mean_run: int = 150) -> pd.DataFrame:
+                sigma_pips: float | None = None, drift_frac: float = 0.35, mean_run: int = 150,
+                timeframe: str = "H1") -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     pip = pip_size(symbol)
     p0 = START_PRICE.get(symbol, 1.0)
-    idx = pd.date_range(start, periods=int(n_bars * 7 / 5) + 50, freq=pd.Timedelta(hours=1))
-    idx = idx[idx.dayofweek < 5][:n_bars]
+    if sigma_pips is None:
+        sigma_pips = 45.0 if timeframe == "D1" else 4.0
+    if timeframe == "D1":
+        idx = pd.bdate_range(start, periods=n_bars)
+    else:
+        idx = pd.date_range(start, periods=int(n_bars * 7 / 5) + 50, freq=pd.Timedelta(hours=1))
+        idx = idx[idx.dayofweek < 5][:n_bars]
     sig = sigma_pips * pip / p0                                   # relative per-bar volatility
     eps = rng.standard_normal(n_bars)
     if kind == "zero":
@@ -46,12 +52,12 @@ def make_symbol(symbol: str, kind: str, n_bars: int, seed: int, start: str = "20
 
 
 def write_dataset(out_dir: str, kind: str, symbols: Sequence[str] = ("EURUSD", "GBPUSD", "USDJPY"),
-                  n_bars: int = 12000, seed: int = 1, **kw) -> Dict[str, str]:
+                  n_bars: int = 12000, seed: int = 1, timeframe: str = "H1", **kw) -> Dict[str, str]:
     os.makedirs(out_dir, exist_ok=True)
     paths = {}
     for k, s in enumerate(symbols):
-        df = make_symbol(s, kind, n_bars, seed * 1000 + k, **kw)
-        p = os.path.join(out_dir, f"{s}_H1.csv")
+        df = make_symbol(s, kind, n_bars, seed * 1000 + k, timeframe=timeframe, **kw)
+        p = os.path.join(out_dir, f"{s}_{timeframe}.csv")
         df.to_csv(p, index=False)
         paths[s] = p
     return paths

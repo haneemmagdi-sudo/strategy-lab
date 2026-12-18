@@ -7,10 +7,11 @@ from typing import Dict, List
 import numpy as np
 
 LIMITATIONS = [
-    "Bars only (H1): intrabar order of SL/TP inside one bar is unknowable; default policy is adverse (SL first).",
+    "Bars only (H1/D1): intrabar order of SL/TP inside one bar is unknowable; default policy is adverse (SL first).",
     "No slippage, swap/rollover, requotes or partial fills. Spread is the per-bar exported spread; commission is a flat round-turn rate.",
     "One position per symbol; no portfolio-level exposure cap and no grid/hedge logic. Monte Carlo treats trades as sequential (concurrency ignored).",
-    "Exits are ATR stop / ATR target / time stop only. Trailing or indicator-based exits are not modelled in v1.",
+    "Exits are ATR stop / ATR target / time stop, plus an ATR trailing stop (v1.1, only when a strategy sets trail_atr). Indicator-based exits are not modelled.",
+    "Swap/rollover is not modelled: for multi-day (D1) holds it can be material, positive or negative, and is not in these numbers.",
     "Per-symbol/direction/regime tables are INFORMATIONAL: they are not multiplicity-corrected and must not be used to cherry-pick a subset after the fact.",
     "Passing Gate A is necessary, not sufficient: Shadow (forward), Demo and small live stages must follow before any capital is at risk.",
 ]
@@ -38,8 +39,8 @@ def _table(headers: List[str], rows: List[List[object]]) -> str:
 
 
 def _metric_rows(mets: Dict[str, Dict[str, object]]) -> List[List[object]]:
-    return [[k, m["n"], m["mean_r"], m["total_r"], m["win_rate"], m["pf"], m["payoff"], m["net_usd"], m["cluster_t"], m["max_dd_r"]]
-            for k, m in mets.items()]
+    return [[k, m["n"], m["mean_r"], m.get("mean_gross_r"), m.get("mean_cost_r"), m.get("mean_hold_bars"), m["total_r"],
+             m["win_rate"], m["pf"], m["payoff"], m["net_usd"], m["cluster_t"], m["max_dd_r"]] for k, m in mets.items()]
 
 
 def to_markdown(res: Dict[str, object]) -> str:
@@ -63,8 +64,11 @@ def to_markdown(res: Dict[str, object]) -> str:
                      for c in res["criteria"]]))
     L.append("")
     L.append("## Performance by segment (net of spread + commission, R = net pips / stop distance)")
-    L.append(_table(["segment", "n", "mean R", "total R", "win rate", "PF", "payoff", "net USD", "cluster t", "max DD (R)"],
-                    _metric_rows(res["metrics"])))
+    L.append(_table(["segment", "n", "mean R (net)", "mean gross R", "mean cost R", "mean hold bars", "total R", "win rate",
+                     "PF", "payoff", "net USD", "cluster t", "max DD (R)"], _metric_rows(res["metrics"])))
+    L.append("")
+    L.append("`gross R` = before spread and commission; `cost R` = spread + commission in R units; net = gross - cost. "
+             "A strategy whose gross R is positive but smaller than cost R is a cost problem, not a signal problem.")
     L.append("")
     L.append("## Null models (statistic: mean net R per trade)")
     if res["phase"] == "dev":
@@ -107,6 +111,9 @@ def to_markdown(res: Dict[str, object]) -> str:
     L.append("")
     if res["phase"] == "dev":
         L.append(f"## Causality check: {'OK' if res['causality']['ok'] else 'FAILED'} ({res['causality']['cuts_checked']} cut points)")
+        if res["causality"].get("note"):
+            L.append("")
+            L.append(res["causality"]["note"])
         L.append("")
     bd = res.get("breakdown_informational") or {}
     if bd:
@@ -117,9 +124,11 @@ def to_markdown(res: Dict[str, object]) -> str:
                             [[k, v["n"], v["mean_r"]] + ([v["net_usd"]] if name == "by_symbol" else []) for k, v in d.items()]))
             L.append("")
     L.append("## Data quality")
-    L.append(_table(["symbol", "bars", "first", "last", "dups", "bad OHLC", "max gap h", "median spread"],
+    L.append(_table(["symbol", "bars", "first", "last", "dups", "bad OHLC", "max gap h", "median spread", "spread p90",
+                     "zero-spread frac", "bars/year"],
                     [[s, q["bars"], q["first"], q["last"], q["duplicates_dropped"], q["inconsistent_ohlc_bars"],
-                      q["max_gap_hours"], q["median_spread_pips"]] for s, q in res["data_quality"].items()]))
+                      q["max_gap_hours"], q["median_spread_pips"], q.get("spread_p90_pips"), q.get("zero_spread_frac"),
+                      q.get("bars_per_year")] for s, q in res["data_quality"].items()]))
     L.append("")
     L.append("## Limitations of this test")
     L += [f"- {x}" for x in LIMITATIONS]

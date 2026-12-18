@@ -1,0 +1,51 @@
+id = "H009-ema-cross-trail-d1"
+title = "Moving-average trend following: EMA 20/100 cross with a 3 ATR trailing stop (D1)"
+author = "R2 draft (unlocked until the owner approves; feasibility first)"
+created = "2026-12-18"
+family = "r2-d1"
+idea = """
+Same economic idea as H007 with a smoothed, lower-turnover entry. EMA 20/100 (faster than the textbook 50/200 so that enough trades exist;
+this choice was made from trade-count arithmetic only, before any D1 result). LOCK ONLY IF `lab feasibility` reports FEASIBLE: with
+fewer than 150 IS trades this hypothesis cannot reach the gates and must be dropped, not loosened.
+Falsified if: net expectancy <= 0 in IS or OOS, cluster t < 2, not better than the nulls, or unstable across folds.
+"""
+
+[strategy]
+name = "ema_cross_trail"
+[strategy.params]
+fast = 20
+slow = 100
+sl_atr = 3.0
+trail_atr = 3.0
+tp_atr = 0.0
+max_hold = 250
+atr_period = 14
+
+[data]
+symbols = ["EURUSD", "USDJPY", "GBPUSD", "AUDUSD", "USDCAD", "USDCHF", "NZDUSD", "EURJPY", "GBPJPY", "EURGBP", "XAUUSD"]
+timeframe = "D1"
+start = ""
+end = ""
+
+[costs]
+commission_per_lot = 7.0     # same as R1 (the broker's recorded D1 spreads are floored at export, see docs/ROUNDS.md)
+lot = 0.10
+max_spread_pips = 15.0       # D1 stops are 100+ pips: the spread filter must not silently drop early-history trades
+intrabar = "adverse"
+
+[regime]
+enabled = false
+allowed_trend = ["RANGE", "MIXED", "TREND"]
+allowed_vol = ["LOW", "NORMAL", "HIGH"]
+
+[splits]
+is_frac = 0.50
+oos_frac = 0.25
+holdout_frac = 0.25
+folds = 6
+
+[criteria]
+min_trades_is = 150          # D1 produces far fewer trades than H1: lowered BEFORE any D1 result exists (see docs/ROUNDS.md)
+min_trades_oos = 100
+min_trades_holdout = 60
+min_trades_fold = 10

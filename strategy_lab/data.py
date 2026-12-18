@@ -36,6 +36,7 @@ class SymbolData:
 
     def refresh(self) -> "SymbolData":
         d = self.df
+        d.attrs["symbol"] = self.symbol      # v1.1: strategies that need the symbol (external_signals) read it here
         self.o, self.h, self.l, self.c = (d[k].to_numpy(float) for k in ("open", "high", "low", "close"))
         self.spread_pips = d["spread_pips"].to_numpy(float)
         self.pip = pip_size(self.symbol)
@@ -49,6 +50,28 @@ class SymbolData:
         out = SymbolData(self.symbol, sub, quality=dict(self.quality)).refresh()
         out.pip_value = self.pip_value[: len(sub)]
         return out
+
+
+def _spread_and_density(df: pd.DataFrame) -> Dict[str, object]:
+    """v1.1 data-quality additions: how trustworthy is the exported spread, and how dense is the history."""
+    if not len(df):
+        return {"zero_spread_frac": None, "spread_p90_pips": None, "bars_per_year": None}
+    sp = df["spread_pips"].to_numpy(float)
+    years = max((df.index[-1] - df.index[0]).total_seconds() / (365.25 * 86400.0), 1e-9)
+    return {"zero_spread_frac": float((sp <= 0.0).mean()), "spread_p90_pips": float(np.percentile(sp, 90)),
+            "bars_per_year": float(len(df) / years)}
+
+
+def quality_warnings(q: Dict[str, object], min_bars: int = 1000) -> List[str]:
+    out = []
+    if q.get("inconsistent_ohlc_bars"):
+        out.append(f"{q['inconsistent_ohlc_bars']} bars with inconsistent OHLC")
+    if q.get("bars", 0) < min_bars:
+        out.append(f"only {q.get('bars')} bars (< {min_bars})")
+    z = q.get("zero_spread_frac")
+    if z is not None and z > 0.20:
+        out.append(f"{z:.0%} of bars have spread 0: the cost model understates spread (stress x1.5 of ~0 is meaningless)")
+    return out
 
 
 def load_symbol(path: str, symbol: str, default_spread_pips: float = 1.0) -> SymbolData:
@@ -83,6 +106,7 @@ def load_symbol(path: str, symbol: str, default_spread_pips: float = 1.0) -> Sym
         "inconsistent_ohlc_bars": bad_ohlc, "max_gap_hours": float(gaps.max()) if len(gaps) > 1 else 0.0,
         "median_spread_pips": float(df["spread_pips"].median()) if len(df) else None,
     }
+    sd.quality.update(_spread_and_density(df))
     return sd
 
 
@@ -127,6 +151,7 @@ def load_dataset(data_dir: str, symbols: Sequence[str], timeframe: str = "H1",
             sd = SymbolData(sym, df, quality=q).refresh()
             sd.quality.update({"bars": int(len(df)), "first": str(df.index[0]) if len(df) else None,
                                "last": str(df.index[-1]) if len(df) else None})
+            sd.quality.update(_spread_and_density(df))
         out[sym] = sd
     _attach_pip_values(out)
     return out

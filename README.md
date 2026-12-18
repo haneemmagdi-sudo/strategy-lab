@@ -33,7 +33,8 @@ Data: `{SYMBOL}_H1.csv` in the project's export format (`time` broker server tim
 OHLC = bid). Point the lab at a folder **outside the lab and outside the project's tracked files**:
 ```bash
 set LAB_DATA_DIR=F:\config\_lab_data\h1_3y          # Windows (or pass --data-dir)
-python -m strategy_lab validate-data --symbols EURUSD,USDJPY,GBPUSD
+python -m strategy_lab validate-data --symbols EURUSD,USDJPY,GBPUSD            # add --timeframe D1 for daily data
+python -m strategy_lab feasibility hypotheses/H001-donchian-all.toml            # counts-only check BEFORE locking (v1.1)
 python -m strategy_lab lock hypotheses/H001-donchian-all.toml
 python -m strategy_lab dev  hypotheses/H001-donchian-all.toml --permutations 1000 --seed 1
 python -m strategy_lab holdout hypotheses/H001-donchian-all.toml     # only after PASS_DEV; one shot
@@ -43,11 +44,12 @@ Reports are written to `reports/<hypothesis-id>/` (markdown + json) and are comm
 
 ## Layout
 ```
-strategy_lab/   engine, strategies/, regimes, nulls, robustness, montecarlo, hypothesis(lock), registry, runner, report, cli
-hypotheses/     H001..H006 (pre-registered, theory-driven; unlocked until the owner approves)
+strategy_lab/   engine, strategies/, regimes, nulls, robustness, montecarlo, feasibility, hypothesis(lock), registry, runner, report, cli
+scripts/        export_mt5.py (D1/H4/H1 exporter from a running MT5 terminal; read-only)
+hypotheses/     H001..H006 (R1, locked, evaluated) and H007..H009 (R2 drafts, D1, unlocked until the owner approves)
 registry/       append-only research log (committed)
 reports/        gate reports (committed)
-docs/           METHODOLOGY.md, WORKFLOW.md
+docs/           METHODOLOGY.md, WORKFLOW.md, ROUNDS.md (what each research round tested and concluded)
 tests/          pytest suite
 ```
 

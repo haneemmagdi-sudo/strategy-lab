@@ -31,7 +31,7 @@ def _crit(cid: str, kind: str, name: str, value, op: str, threshold, passed: boo
 
 def _seg_metrics(tr: Dict[str, np.ndarray], lo: int, hi: int) -> Dict[str, object]:
     m = (tr["entry_ns"] >= lo) & (tr["entry_ns"] < hi)
-    return metrics(tr["r"][m], tr["usd"][m], tr["entry_ns"][m])
+    return metrics(tr["r"][m], tr["usd"][m], tr["entry_ns"][m], tr["gross_r"][m], tr["cost_r"][m], tr["hold_bars"][m])
 
 
 def _breakdowns(tr: Dict[str, np.ndarray], prepared, lo: int, hi: int) -> Dict[str, object]:

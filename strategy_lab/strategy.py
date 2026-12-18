@@ -6,7 +6,7 @@ and a time stop; they are part of the pre-registered parameters.
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple, Type
+from typing import Dict, Optional, Tuple, Type
 
 import numpy as np
 import pandas as pd
@@ -38,8 +38,18 @@ class Strategy:
 
     def exit_spec(self, params: Dict[str, object]) -> ExitSpec:
         tp = params.get("tp_atr")
+        tr = params.get("trail_atr")           # v1.1: only strategies that declare trail_atr can use a trailing stop
         return ExitSpec(sl_atr=float(params["sl_atr"]), tp_atr=None if tp in (None, 0, 0.0) else float(tp),
-                        max_hold=int(params["max_hold"]), atr_period=int(params.get("atr_period", 14)))
+                        max_hold=int(params["max_hold"]), atr_period=int(params.get("atr_period", 14)),
+                        trail_atr=None if tr in (None, 0, 0.0) else float(tr))
+
+    def validate_params(self, params: Dict[str, object]) -> None:
+        """Hook run when a hypothesis is locked (e.g. external_signals checks its file hash). Raise to refuse."""
+
+    def custom_causality(self, df: pd.DataFrame, params: Dict[str, object]) -> Optional[Dict[str, object]]:
+        """Strategies whose signals cannot be recomputed on a truncated frame (external files) override this.
+        Return None to use the standard truncation test."""
+        return None
 
 
 _REGISTRY: Dict[str, Type[Strategy]] = {}

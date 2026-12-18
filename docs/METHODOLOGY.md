@@ -7,6 +7,12 @@ Same cost conventions as the project's `backtest/replay_backtest.py`:
 - SL/TP are ATR multiples measured at the signal bar and placed around the entry-bar bid open. SL fills at the worse of SL and the bar open
   (gaps); TP fills at the TP price. Both touched in one bar: SL first (`adverse`, default) or the O-L-H-C / O-H-L-C path (`ohlc`).
 - Time stop exits at the close of the last allowed bar. One position per symbol. No swap, no slippage.
+- (v1.1) Optional **trailing stop** (`trail_atr`, only strategies that declare it): the effective stop is the initial SL ratcheted to
+  `best favourable extreme of the PREVIOUS bars - trail_atr x ATR(signal bar)` (long: bid highs; short: ask lows = low + spread). The current bar
+  never raises its own stop, so a spike and reversal inside one bar cannot be exploited; a gap through the stop fills at the worse of stop and open.
+  Exit reason `TRAIL` when the ratcheted level (not the initial SL) is hit.
+- (v1.1) Every trade also records `gross_r` (before spread+commission), `cost_r` (spread+commission in R) and `hold_bars`; `r = gross_r - cost_r`.
+  Reports show mean gross R / cost R / hold per segment so that "no signal" can be told apart from "signal eaten by costs".
 - Commission = `commission_per_lot` (round turn) / pip value at entry, converted to pips. `R = net pips / stop-distance pips`.
 - Trades whose exit would fall after the end of the (possibly sealed) data are marked `DATA_END` and **dropped**; the count is reported.
 
@@ -47,8 +53,27 @@ Measured with this tool on synthetic H1 data (3 symbols x 12,000 bars unless not
 - Practical reading: with data of the size the project can export (about 10 symbols x 3 years), expect to **detect net edges of roughly >= 0.1-0.2 R per trade**.
   Smaller real edges will end as `FAIL_DEV` or `INSUFFICIENT_SAMPLE`. That conservatism is deliberate: a false promotion is much more expensive than a miss.
 
+### 6b. D1 calibration (v1.1, synthetic, 10 symbols x 2,600 daily bars, criteria min trades IS 150 / OOS 100, 200 permutations)
+- No edge: `PASS_DEV` 0/12 for `donchian_trail`, 0/12 for `tsmom`, 0/8 for `ema_cross_trail` (the last ends `INSUFFICIENT_SAMPLE`: ~210 DEV trades on 10 years).
+- Planted drift 0.10 sigma/bar, trend runs of ~60 days: `donchian_trail` passed 3/4 (0.17-0.20 R/trade, ~330 DEV trades); 0.05 sigma passed 0/4.
+- `tsmom` (252-day lookback) needs persistent trends: runs of ~300 days and drift 0.10 sigma passed 3/4 (0.11-0.13 R); drift 0.05 passed 0/4.
+- Power is lower than on H1 because D1 yields only ~35 DEV trades per symbol per 10 years. With about 330-800 trades, expect to detect **net edges of roughly 0.15-0.2 R per
+  trade** for Donchian-style systems. A real but smaller edge ends as `FAIL_DEV` (read: *inconclusive*, not *proven absent*). Report it that way.
+- `lab feasibility` prints the heuristic minimum detectable mean net R (`2.8 x 1.2 / sqrt(n_DEV)`); clustered trades make the true value larger.
+
+## 6c. Feasibility (v1.1)
+`lab feasibility HYP.toml` runs the strategy on the **sealed development data** and reports counts only: trades per segment and per symbol, raw signals per trend state,
+expected trades per fold, permutation resolution against the adjusted alpha, and expected holdout trades. It never computes or stores returns, win rates or exit mix.
+It works on unlocked hypotheses, is logged to the registry (`feasibility` event, does not change the family size) and exists because H005/H006 in R1 could not reach the sample
+criteria and that was only discovered after locking. An `INFEASIBLE_AS_DESIGNED` hypothesis is dropped or redesigned *before* locking; criteria are never loosened after results exist.
+
+## 6d. External signals (v1.1)
+`external_signals` evaluates entries produced elsewhere (CSV `symbol,time,direction`) with the lab's exits, costs, nulls and gates. The file's sha256 and an author attestation are part of
+the locked hypothesis. The lab cannot recompute such signals on truncated data, so **criterion C1 is an attestation check, not a causality proof**; the report says so explicitly.
+Prefer re-implementing the logic as a built-in strategy whenever it matters.
+
 ## 7. Known limitations
-H1 bars only; no slippage/swap; one position per symbol and no portfolio-level cap; Monte Carlo ignores concurrency across symbols;
-exits are ATR stop/target/time only (no trailing in v1); regime states use a simple efficiency-ratio / volatility-percentile definition
+H1 and D1 bars; no slippage/swap (for multi-day D1 holds swap can be material and is **not** in the numbers); one position per symbol and no portfolio-level cap; Monte Carlo ignores concurrency across symbols;
+exits are ATR stop/target/time plus an optional ATR trailing stop (v1.1); regime states use a simple efficiency-ratio / volatility-percentile definition
 fixed in the hypothesis; breakdown tables are informational and uncorrected; broker time is kept as-is (use `timeutil.utc_hours` for session rules);
 the 3-way time split assumes the data is long enough for each segment to have a few hundred trades.

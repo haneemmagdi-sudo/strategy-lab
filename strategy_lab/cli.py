@@ -10,7 +10,8 @@ from datetime import date
 
 from . import __version__, registry
 from .causality import check_causality
-from .data import load_dataset, load_symbol, data_path
+from .data import load_dataset, load_symbol, data_path, quality_warnings
+from .feasibility import feasibility, to_markdown as feas_md
 from .hypothesis import create_lock, load_hypothesis, scaffold, verify_lock
 from .report import write_report
 from .runner import run_dev, run_holdout
@@ -41,7 +42,9 @@ def cmd_validate(a):
             continue
         q = load_symbol(p, s.strip()).quality
         print(f"[ok] {s.strip():8s} {json.dumps(q)}")
-        if q["inconsistent_ohlc_bars"] or q["bars"] < 1000:
+        for w in quality_warnings(q, a.min_bars):
+            print(f"   WARNING {s.strip()}: {w}")
+        if q["inconsistent_ohlc_bars"] or q["bars"] < a.min_bars:
             bad += 1
     return 1 if bad else 0
 
@@ -54,8 +57,31 @@ def cmd_new(a):
         return 2
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(scaffold(a.id, a.strategy, [s.strip() for s in a.symbols.split(",")], a.family, str(date.today())))
+        f.write(scaffold(a.id, a.strategy, [s.strip() for s in a.symbols.split(",")], a.family, str(date.today()),
+                         a.timeframe))
     print(path)
+
+
+def cmd_feasibility(a):
+    root = _root(a)
+    h = load_hypothesis(a.hypothesis)
+    locked = os.path.exists(a.hypothesis + ".lock.json")
+    fam = a.family_size if a.family_size else registry.family_size(root, h.family) + (0 if locked else 1)
+    res = feasibility(h, _data_dir(a), fam, a.permutations)
+    d = os.path.join(root, "reports", h.id)
+    os.makedirs(d, exist_ok=True)
+    base = os.path.join(d, f"feasibility_{res['hash'][:8]}")
+    with open(base + ".json", "w", encoding="utf-8") as f:
+        json.dump(res, f, indent=1, ensure_ascii=False)
+    with open(base + ".md", "w", encoding="utf-8") as f:
+        f.write(feas_md(res))
+    registry.append(root, {"event": "feasibility", "hypothesis_id": h.id, "family": h.family, "hash": res["hash"],
+                           "verdict": res["verdict"], "report_path": os.path.relpath(base + ".md", root)})
+    print(f"=== FEASIBILITY {h.id}: {res['verdict']} (trades IS {res['trades']['IS']} / OOS {res['trades']['OOS']}) ===")
+    for c in res["checks"]:
+        print(f"  [{'OK' if c['ok'] else 'NO'}] {c['id']:7s} {c['name']}: {c['value']} (need {c['need']}) {c.get('hint', '')}")
+    print(f"report: {base}.md")
+    return 0
 
 
 def cmd_lock(a):
@@ -147,20 +173,28 @@ def cmd_selftest(a):
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lab", description="Strategy Lab: pre-registered, sealed, cost-aware strategy research.")
     p.add_argument("--root", default=None, help="lab root (hypotheses/, registry/, reports/); default $LAB_ROOT or cwd")
-    p.add_argument("--data-dir", default=None, help="folder with {SYMBOL}_H1.csv; default $LAB_DATA_DIR or ./data (read-only use)")
+    p.add_argument("--data-dir", default=None, help="folder with {SYMBOL}_{TF}.csv; default $LAB_DATA_DIR or ./data (read-only use)")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list").set_defaults(fn=cmd_list)
     v = sub.add_parser("validate-data")
     v.add_argument("--symbols", required=True)
     v.add_argument("--timeframe", default="H1")
+    v.add_argument("--min-bars", type=int, default=1000)
     v.set_defaults(fn=cmd_validate)
     n = sub.add_parser("new")
     n.add_argument("id")
     n.add_argument("--strategy", required=True)
     n.add_argument("--symbols", default="EURUSD,GBPUSD,USDJPY,AUDUSD,USDCAD,USDCHF,NZDUSD,EURJPY,GBPJPY,EURGBP")
     n.add_argument("--family", default="default")
+    n.add_argument("--timeframe", default="H1")
     n.set_defaults(fn=cmd_new)
+    fz = sub.add_parser("feasibility", help="counts-only check that a (locked or unlocked) hypothesis can reach the gates")
+    fz.add_argument("hypothesis")
+    fz.add_argument("--permutations", type=int, default=1000)
+    fz.add_argument("--family-size", type=int, default=None,
+                    help="planned number of hypotheses in the family once locked (default: locked so far + this one)")
+    fz.set_defaults(fn=cmd_feasibility)
     l = sub.add_parser("lock")
     l.add_argument("hypothesis")
     l.set_defaults(fn=cmd_lock)
