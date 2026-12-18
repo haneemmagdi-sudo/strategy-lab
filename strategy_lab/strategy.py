@@ -84,5 +84,7 @@ def pack(long_mask: np.ndarray, short_mask: np.ndarray) -> Tuple[np.ndarray, np.
 def fresh(mask: np.ndarray) -> np.ndarray:
     """True only on the bar where a condition turns on (rising edge)."""
     m = np.asarray(mask, dtype=bool)
+    if len(m) == 0:
+        return m
     prev = np.concatenate(([False], m[:-1]))
     return m & ~prev

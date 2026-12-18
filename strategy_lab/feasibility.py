@@ -45,7 +45,8 @@ def feasibility(h: Hypothesis, data_dir: str, family_size_after_lock: int, permu
     for i, sym in enumerate(prepared.symbols):
         m = tr["sym"] == i
         per_symbol[sym] = {"bars_dev": int(prepared.preps[i].sd.n), "trades_IS": int((m & in_is).sum()),
-                           "trades_OOS": int((m & in_oos).sum()), "first": str(prepared.preps[i].sd.df.index[0])}
+                           "trades_OOS": int((m & in_oos).sum()),
+                           "first": str(prepared.preps[i].sd.df.index[0]) if prepared.preps[i].sd.n else None}
     names = {0: "UNKNOWN", 1: "RANGE", 2: "MIXED", 3: "TREND"}
     sig_by_state = {v: 0 for v in names.values()}
     for p in prepared.preps:

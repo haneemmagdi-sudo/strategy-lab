@@ -34,6 +34,8 @@ class RegimeConfig:
 
 
 def compute_labels(h: np.ndarray, l: np.ndarray, c: np.ndarray, cfg: RegimeConfig) -> Tuple[np.ndarray, np.ndarray]:
+    if len(c) == 0:
+        return np.zeros(0, dtype=np.int8), np.zeros(0, dtype=np.int8)
     er = ind.efficiency_ratio(c, cfg.er_window)
     trend = np.zeros(len(c), dtype=np.int8)
     ok = ~np.isnan(er)
